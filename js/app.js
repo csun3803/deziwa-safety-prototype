@@ -1047,10 +1047,10 @@ function renderHistoryLinkedBlock(event) {
         <dt>正式告警</dt><dd>${esc(alert.id)} · ${esc(alert.status)}</dd>
         <dt>派发</dt><dd>${esc(alertDispatchLine(alert))}</dd>
       </dl>
-      ${renderAlertLinkedWorkOrders(alert)}
+      ${renderHistoryLinkedWorkOrders(alert)}
     `;
   } else if (event.workOrderId) {
-    html += `<dl class="kv"><dt>关联工单</dt><dd><a class="text-link" href="#/t5/tickets?id=${encodeURIComponent(event.workOrderId)}">${esc(event.workOrderId)}</a></dd></dl>`;
+    html += `<dl class="kv"><dt>关联工单</dt><dd>${analysisWorkOrderIdHtml(event.workOrderId)}</dd></dl>`;
   }
   return html;
 }
@@ -9363,7 +9363,7 @@ function workInfoFact(label, valueHtml, wide) {
     </div>`;
 }
 
-function workOrderInfoReadHtml(item, extras) {
+function workOrderInfoReadHtml(item, extras, opts = {}) {
   const place = workOrderPlace(item);
   const placeText = item.plant && place && place !== "—" ? `${item.plant} · ${place}` : (item.plant || place || "");
   const timeText = [item.start, item.end].filter(Boolean).join(" — ");
@@ -9373,7 +9373,9 @@ function workOrderInfoReadHtml(item, extras) {
   const hotWorkers = peopleByRole(item, "动火人").map((name) => (
     `${name}${workPersonCertSuffix(name, ["特种作业资格证", "动火作业证"])}`
   )).join("、");
-  const typeHtml = `<a class="text-link" href="#/t7/work-types?id=${encodeURIComponent(item.typeId)}">${esc(workTypeName(item.typeId))}</a>`;
+  const typeHtml = opts.analysisArchive
+    ? esc(workTypeName(item.typeId))
+    : `<a class="text-link" href="#/t7/work-types?id=${encodeURIComponent(item.typeId)}">${esc(workTypeName(item.typeId))}</a>`;
   return `
     <div class="alert-facts">
       ${archiveDetailFact("作业类型", typeHtml)}
@@ -10496,32 +10498,26 @@ function renderEventStats(root) {
         <div class="kpi-card">
           <span>事件</span>
           <strong>${s.events.length}<small>条</small></strong>
-          <em>含误报/抑制/未升告警</em>
         </div>
         <div class="kpi-card">
           <span>正式告警</span>
           <strong>${s.alerts.length}<small>条</small></strong>
-          <em>升告警率 ${escalRate}%</em>
         </div>
         <div class="kpi-card">
           <span>未办结</span>
           <strong class="danger">${s.openAlerts}<small>条</small></strong>
-          <em><a class="text-link" href="#/t2/alerts">告警中心</a></em>
         </div>
         <div class="kpi-card">
           <span>平均处置</span>
           <strong>${summary.avgHandleMin || "—"}<small>min</small></strong>
-          <em>签收至办结 · ${s.closed} 已办结</em>
         </div>
         <div class="kpi-card">
           <span>复核误报率</span>
           <strong>${falseRate}<small>%</small></strong>
-          <em>${s.review.total} 条视频/AI</em>
         </div>
         <div class="kpi-card">
           <span>一二级占比</span>
           <strong>${majorShare || "—"}<small>%</small></strong>
-          <em>告警等级结构</em>
         </div>
       </div>
       <div class="cockpit-mosaic">
@@ -11075,6 +11071,53 @@ function archiveDetailFact(label, valueHtml, wide) {
   </div>`;
 }
 
+function analysisWorkOrderById(id) {
+  return (data.workOrders || []).find((row) => row.id === id);
+}
+
+/** 安全分析：工单号只链工单档案，不跳作业管理 */
+function analysisWorkOrderIdHtml(id) {
+  if (!id) return `<span class="meta">—</span>`;
+  const row = analysisWorkOrderById(id);
+  if (row?.status === "已归档") {
+    return `<a class="text-link" href="#/t6/work-archive?id=${encodeURIComponent(id)}">${esc(id)}</a>`;
+  }
+  return esc(id);
+}
+
+function analysisAlertLinkedEventsHtml(alert) {
+  const rows = eventsForAlert(alert);
+  if (!rows.length) return "—";
+  return rows.map((ev) => (
+    `<a class="text-link" href="#/t6/events?id=${encodeURIComponent(ev.id)}">${esc(ev.id)}</a>`
+  )).join("；");
+}
+
+function analysisAlertLinkedWorkOrdersHtml(alert) {
+  const rows = workOrdersForAlert(alert);
+  const wantPermit = alert.type === "非法闯入" || (alert.rule || "").includes("作业票");
+  if (!rows.length) return wantPermit ? `<span class="meta">无有效作业票</span>` : "—";
+  return rows.map((row) => analysisWorkOrderIdHtml(row.id)).join("；");
+}
+
+function renderHistoryLinkedWorkOrders(alert) {
+  const rows = workOrdersForAlert(alert);
+  const wantPermit = alert.type === "非法闯入" || (alert.rule || "").includes("作业票");
+  const wantHot = alert.type === "烟火" || alert.type === "明火";
+  if (!wantPermit && !wantHot && !rows.length) return "";
+  const body = rows.length
+    ? `<ul class="alert-related-list">${rows.map((row) => (
+      `<li><div class="alert-related-head">${analysisWorkOrderIdHtml(row.id)}</div></li>`
+    )).join("")}</ul>`
+    : `<p class="meta">${wantPermit ? "无有效作业票" : "无"}</p>`;
+  return `
+    <div class="alert-related">
+      <h4 class="alert-related-title">作业工单</h4>
+      ${body}
+    </div>
+  `;
+}
+
 function eventArchiveAlertHtml(event) {
   if (!event.alertId) return `<span class="meta">未生成</span>`;
   return `<a class="text-link" href="#/t6/alert-archive?id=${encodeURIComponent(event.alertId)}">${esc(event.alertId)}</a>`;
@@ -11118,9 +11161,6 @@ function historyEventDetailHtml(event) {
   const tabCount = (n) => (n ? `<span class="detail-tab-count">${n}</span>` : "");
   const sourceLine = `${esc(eventSourceLabel(event))}${isLocSpaceEvent(event) ? ` · ${esc(locTriggerLabel(event))}` : ""}`;
   const placeLine = [event.plant, event.place].filter(Boolean).map((s) => esc(s)).join(" · ") || "—";
-  const reviewFoot = HISTORY_EVENT_QUEUE.includes(event.status)
-    ? `<div class="form-foot archive-detail-foot"><a class="btn btn-primary" href="#/t3/review?id=${encodeURIComponent(event.id)}">识别复核</a></div>`
-    : "";
   return `
     <div class="archive-detail">
       <div class="detail-tabs" role="tablist">
@@ -11165,7 +11205,6 @@ function historyEventDetailHtml(event) {
           </div>
         </div>
       </div>
-      ${reviewFoot}
     </div>
   `;
 }
@@ -11200,10 +11239,7 @@ function alertArchiveDetailHtml(alert) {
   const logCount = (alert.timeline || []).length;
   const tabCount = (n) => (n ? `<span class="detail-tab-count">${n}</span>` : "");
   const placeLine = [alert.plant, alert.place].filter(Boolean).map((s) => esc(s)).join(" · ") || "—";
-  const eventLine = alertLinkedEventCellHtml(alert);
-  const handleFoot = alert.status !== "已办结"
-    ? `<div class="form-foot archive-detail-foot"><a class="btn btn-primary" href="#/t2/alerts?id=${encodeURIComponent(alert.id)}">告警中心办理</a></div>`
-    : "";
+  const eventLine = analysisAlertLinkedEventsHtml(alert);
   return `
     <div class="archive-detail">
       <div class="detail-tabs" role="tablist">
@@ -11225,7 +11261,7 @@ function alertArchiveDetailHtml(alert) {
               ${archiveDetailFact("派发", esc(alertDispatchLine(alert)))}
               ${archiveDetailFact("摄像头", esc(cameraName(alert.camera) || "—"))}
               ${archiveDetailFact("关联事件", eventLine)}
-              ${archiveDetailFact("作业工单", alertLinkedWorkOrderCellHtml(alert))}
+              ${archiveDetailFact("作业工单", analysisAlertLinkedWorkOrdersHtml(alert))}
             </div>
           </div>
         </div>
@@ -11242,7 +11278,6 @@ function alertArchiveDetailHtml(alert) {
           </div>
         </div>
       </div>
-      ${handleFoot}
     </div>
   `;
 }
@@ -11659,7 +11694,7 @@ function workArchiveDetailHtml(item) {
         <button type="button" class="detail-tab" role="tab" aria-selected="false" data-history-tab="log">记录${tabCount(timelineCount + approvalSignedCount)}</button>
       </div>
       <div data-history-panel="detail">
-        <div class="white-card flush archive-detail-card">${workOrderInfoReadHtml(item, extras)}</div>
+        <div class="white-card flush archive-detail-card">${workOrderInfoReadHtml(item, extras, { analysisArchive: true })}</div>
       </div>
       <div data-history-panel="safety" hidden>
         <div class="white-card flush archive-detail-card">
