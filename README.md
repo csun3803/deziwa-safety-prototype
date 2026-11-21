@@ -8,6 +8,8 @@ GitHub：[csun3803/deziwa-safety-prototype](https://github.com/csun3803/deziwa-s
 | `archive/` | 快照 | 纯 HTML 历史版（2026-11-20）：解压目录 + zip。 |
 | `docs/` | 文档 | 交互约定与业务说明。 |
 
+仓库根目录若仍保留旧版静态文件（`index.html`、`js/` 等），仅作历史对照；**线上演示以 GitHub Actions 构建的 React 版为准**。
+
 ## 在线演示（GitHub Pages）
 
 推送 `main` 后由 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) 自动构建发布。

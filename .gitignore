@@ -13,5 +13,12 @@ safety-web/.workbuddy/
 Thumbs.db
 *.log
 
+# secrets
+.env
+.env.*
+*.pem
+*.key
+credentials.*
+
 # 本地交接 zip（不进仓库）
 /*.zip
