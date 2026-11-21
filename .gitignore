@@ -1,0 +1,17 @@
+# safety-web
+safety-web/node_modules/
+safety-web/dist/
+safety-web/release/
+safety-web/.tanstack/
+safety-web/.tsbuildinfo
+safety-web/.tmp-dist-sub/
+safety-web/.workbuddy/
+
+# editor / OS
+.cursor/
+.DS_Store
+Thumbs.db
+*.log
+
+# 本地交接 zip（不进仓库）
+/*.zip

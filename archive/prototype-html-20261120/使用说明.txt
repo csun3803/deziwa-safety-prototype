@@ -1,0 +1,63 @@
+安全可视化与智能预警平台 —— HTML 历史版使用说明
+================================================
+
+一、这是什么
+------------------------------------------------
+纯静态 HTML/JS 原型的冻结副本（2026-11-20）。
+不需要 Node.js、不需要数据库、不需要后端。
+数据来自 data/ 下的 JSON，交互逻辑在 js/app.js。
+
+
+二、启动方式（重要）
+------------------------------------------------
+【不要直接双击 index.html】。浏览器对本地文件（file://）有安全限制，
+读取 data/safety.json 会被拦截，会看到空白页。
+
+必须用本地静态服务器打开：
+
+  Windows（推荐，已内置、无需安装任何东西）
+    双击同目录下的  启动.cmd
+    会自动打开浏览器并访问
+    http://localhost:8080/index.html#/t1/overview
+
+  Windows 端口被占用时
+    powershell -NoProfile -ExecutionPolicy Bypass -File serve.ps1 -Port 8081
+
+  macOS / Linux
+    cd 到本目录后执行：python3 -m http.server 8080
+    浏览器打开 http://localhost:8080/index.html#/t1/overview
+
+停止服务：在命令行窗口按 Ctrl + C，或直接关闭该窗口。
+
+
+三、环境要求
+------------------------------------------------
+1. 浏览器：Chrome / Edge 最新版（建议 120 以上）。
+2. 需要联网：ECharts、Ant Design、React UMD 走 CDN，
+   完全离线时会缺图表和部分控件（其余页面结构仍能出来）。
+3. 不需要 Node.js、不需要数据库。
+
+
+四、目录说明
+------------------------------------------------
+index.html          PC 入口（hash 路由，如 #/t1/overview）
+mobile.html         现场平板入口（历史页，React 工程已移除移动端）
+js/app.js           全部页面逻辑（单文件引擎）
+js/store.js         localStorage 覆盖层
+css/app.css         平台样式
+data/               种子数据
+assets/             卫图与场景图
+tools/              围栏标定工具
+vendor/             第三方静态资源
+serve.ps1           内置静态服务器（Windows，零依赖）
+启动.cmd            一键启动脚本（Windows）
+
+
+五、和 React 工程的关系
+------------------------------------------------
+本包是历史快照，不再改。
+继续开发请使用 safety-web/（Vite + React 19 + TypeScript）：
+
+    cd safety-web
+    npm install
+    npm run dev        # http://127.0.0.1:5174/t1/overview
