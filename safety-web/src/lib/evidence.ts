@@ -5,9 +5,10 @@
  */
 import { allEvents } from "@/lib/analysis";
 import { cameraName, inferLocTrigger } from "@/lib/archive";
+import { publicUrl } from "@/lib/publicUrl";
 import type { AiAlgo, CameraItem, SafetyData, SafetyEvent, AlertItem } from "@/types/safety";
 
-const SCENE_STILLS: Record<string, string> = {
+const SCENE_STILLS_RAW: Record<string, string> = {
   sx: "/assets/scenes/scene-sx.jpg",
   crush: "/assets/scenes/scene-crush.jpg",
   tail: "/assets/scenes/scene-tail.jpg",
@@ -20,6 +21,10 @@ const SCENE_STILLS: Record<string, string> = {
   leach: "/assets/scenes/scene-leach.jpg",
   road: "/assets/scenes/scene-road.jpg",
 };
+
+const SCENE_STILLS: Record<string, string> = Object.fromEntries(
+  Object.entries(SCENE_STILLS_RAW).map(([key, path]) => [key, publicUrl(path)]),
+);
 
 const STILL_POSITIONS = ["center", "28% 42%", "72% 48%", "46% 68%", "58% 32%"];
 

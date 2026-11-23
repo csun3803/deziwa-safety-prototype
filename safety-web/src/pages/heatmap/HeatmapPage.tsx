@@ -8,12 +8,13 @@ import {
   repeatEventGroups,
   statsPlantLabel,
 } from "@/lib/analysis";
+import { publicUrl } from "@/lib/publicUrl";
 import type { PageProps } from "@/pages/registry";
 import type { SafetyData, SafetyZone } from "@/types/safety";
 
 const MAP_W = 576;
 const MAP_H = 655;
-const AERIAL = "/assets/deziwa-aerial.png?v=4";
+const AERIAL = publicUrl("/assets/deziwa-aerial.png?v=4");
 
 /** app.js drawMap({zones:true}) + drawHeatOverlay 的 TSX 版，纯 SVG 无字符串拼接 */
 function HeatScene({ data, buckets }: { data: SafetyData | null; buckets: Array<{ x: number; y: number; count: number }> }) {

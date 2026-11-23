@@ -17,6 +17,7 @@ import {
 } from "@/lib/alerts";
 import { plantLabel, linkageCamMetaLine, nearbyCams } from "@/lib/evidence";
 import { RISK_LVL } from "@/lib/configCenter";
+import { publicUrl } from "@/lib/publicUrl";
 import type {
   AlertItem,
   CameraItem,
@@ -30,7 +31,7 @@ import type {
 
 export const SCENE_MAP_W = 576;
 export const SCENE_MAP_H = 655;
-export const SCENE_AERIAL = "/assets/deziwa-aerial.png?v=4";
+export const SCENE_AERIAL = publicUrl("/assets/deziwa-aerial.png?v=4");
 export const SCENE_MAP_NUDGE = { x: 0, y: 0 };
 export const PLANT_CAM_PAGE_SIZE = 12;
 export const WORK_ACTIVE = ["已签发", "作业中", "待销项"];
