@@ -199,6 +199,7 @@ function TicketsWorkbench({ search, switcher }: PageProps & { switcher: ReactNod
     }
     if (act === "flow") {
       setOpinion("同意");
+      setModalError("");
       setModal({ kind: "flow" });
       return;
     }
@@ -421,8 +422,8 @@ function TicketsWorkbench({ search, switcher }: PageProps & { switcher: ReactNod
               </ol>
             ) : <p className="meta">未配置审批链</p>}
             {canApprove ? (
-              <label className="modal-field">意见
-                <textarea id="wo-opinion" className="field" rows={3} value={opinion}
+              <label className="modal-field">审批意见（必填）
+                <textarea id="wo-opinion" className="field" rows={3} value={opinion} placeholder="填写本节点审批说明"
                   onChange={(e) => { setOpinion(e.currentTarget.value); setModalError(""); }} />
               </label>
             ) : pending

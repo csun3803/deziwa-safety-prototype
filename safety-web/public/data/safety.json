@@ -4127,6 +4127,194 @@
           "note": "销项"
         }
       ]
+    },
+    {
+      "id": "WO-261028-01",
+      "typeId": "wt-hot",
+      "status": "已归档",
+      "plant": "湿法分厂",
+      "zoneIds": [
+        "z-ew"
+      ],
+      "place": "铜电积区",
+      "start": "2026-10-28 08:00",
+      "end": "2026-10-28 14:00",
+      "closedAt": "2026-10-28 14:25",
+      "gasChecks": [
+        { "time": "2026-10-28 07:45", "lel": "1", "sampler": "李成" },
+        { "time": "2026-10-28 10:20", "lel": "0", "sampler": "李成" },
+        { "time": "2026-10-28 13:05", "lel": "2", "sampler": "穆萨" }
+      ],
+      "gasStandard": "可燃气体浓度 <20%LEL",
+      "people": [
+        {
+          "name": "穆萨",
+          "roleOnTicket": "作业人",
+          "cert": "动火作业证",
+          "qual": "合格"
+        },
+        {
+          "name": "穆萨",
+          "roleOnTicket": "动火人",
+          "cert": "特种作业资格证",
+          "qual": "合格"
+        },
+        {
+          "name": "李成",
+          "roleOnTicket": "监护人",
+          "cert": "监护资格",
+          "qual": "合格"
+        }
+      ],
+      "timeline": [
+        {
+          "status": "作业中",
+          "time": "08:15",
+          "actor": "穆萨",
+          "note": "槽体补焊"
+        },
+        {
+          "status": "已归档",
+          "time": "14:25",
+          "actor": "李成",
+          "note": "销项"
+        }
+      ]
+    },
+    {
+      "id": "WO-261025-03",
+      "typeId": "wt-hot",
+      "status": "已归档",
+      "plant": "选矿分厂",
+      "zoneIds": [
+        "z-wh"
+      ],
+      "place": "1-6号仓库区",
+      "start": "2026-10-25 09:00",
+      "end": "2026-10-25 17:00",
+      "closedAt": "2026-10-25 17:10",
+      "people": [
+        {
+          "name": "穆萨",
+          "roleOnTicket": "作业人",
+          "cert": "动火作业证",
+          "qual": "合格"
+        },
+        {
+          "name": "穆萨",
+          "roleOnTicket": "动火人",
+          "cert": "特种作业资格证",
+          "qual": "合格"
+        },
+        {
+          "name": "赵宁",
+          "roleOnTicket": "监护人",
+          "cert": "监护资格",
+          "qual": "合格"
+        }
+      ],
+      "timeline": [
+        {
+          "status": "作业中",
+          "time": "09:20",
+          "actor": "穆萨",
+          "note": "货架维修焊接"
+        },
+        {
+          "status": "已归档",
+          "time": "17:10",
+          "actor": "赵宁",
+          "note": "销项"
+        }
+      ]
+    },
+    {
+      "id": "WO-261020-02",
+      "typeId": "wt-height",
+      "status": "已归档",
+      "plant": "湿法分厂",
+      "zoneIds": [
+        "z-leach"
+      ],
+      "place": "浸出区",
+      "start": "2026-10-20 08:00",
+      "end": "2026-10-20 12:00",
+      "closedAt": "2026-10-20 12:05",
+      "people": [
+        {
+          "name": "穆萨",
+          "roleOnTicket": "作业人",
+          "cert": "高处作业证",
+          "qual": "合格"
+        },
+        {
+          "name": "李成",
+          "roleOnTicket": "监护人",
+          "cert": "监护资格",
+          "qual": "合格"
+        }
+      ],
+      "timeline": [
+        {
+          "status": "作业中",
+          "time": "08:10",
+          "actor": "穆萨",
+          "note": "钢结构防腐检修"
+        },
+        {
+          "status": "已归档",
+          "time": "12:05",
+          "actor": "李成",
+          "note": "销项"
+        }
+      ]
+    },
+    {
+      "id": "WO-261012-06",
+      "typeId": "wt-hot",
+      "status": "已归档",
+      "plant": "选矿分厂",
+      "zoneIds": [
+        "z-sub"
+      ],
+      "place": "总降变电站",
+      "start": "2026-10-12 08:00",
+      "end": "2026-10-12 16:00",
+      "closedAt": "2026-10-12 16:15",
+      "people": [
+        {
+          "name": "张磊",
+          "roleOnTicket": "作业人",
+          "cert": "动火作业证",
+          "qual": "合格"
+        },
+        {
+          "name": "张磊",
+          "roleOnTicket": "动火人",
+          "cert": "特种作业资格证",
+          "qual": "合格"
+        },
+        {
+          "name": "赵宁",
+          "roleOnTicket": "监护人",
+          "cert": "监护资格",
+          "qual": "合格"
+        }
+      ],
+      "timeline": [
+        {
+          "status": "作业中",
+          "time": "08:25",
+          "actor": "张磊",
+          "note": "电缆沟盖板焊接"
+        },
+        {
+          "status": "已归档",
+          "time": "16:15",
+          "actor": "赵宁",
+          "note": "销项"
+        }
+      ]
     }
   ],
   "workCerts": [

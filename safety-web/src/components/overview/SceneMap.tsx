@@ -4,13 +4,17 @@ import {
   SCENE_MAP_H,
   SCENE_MAP_NUDGE,
   SCENE_MAP_W,
+  alertMapPlaque,
   allPeople,
+  cameraMapPlaque,
   camerasForSceneDisplay,
   fovShapes,
   fovCams,
   inCurrentPlant,
   isOpenAlert,
   mapZones,
+  personMapPlaque,
+  zoneMapPlaque,
   personLocAbnormal,
   personPositionForMap,
   replaySvgData,
@@ -36,6 +40,21 @@ interface Props {
   onClearPick: () => void;
   onDragChange: (pos: DragPos | null) => void;
   onDragEnd: (pos: DragPos) => void;
+}
+
+function MapPlaque({ x, y, text }: { x: number; y: number; text: string }) {
+  if (!text) return null;
+  const fontSize = 10;
+  const padX = 3.5;
+  const h = 13;
+  const w = Math.min(168, Math.max(22, text.length * fontSize + padX * 2));
+  return (
+    <g className="scene-plaque" pointerEvents="none">
+      <rect x={x} y={y - 10} width={w} height={h} rx="2"
+        fill="rgba(15,23,42,0.82)" stroke="rgba(248,250,252,0.22)" strokeWidth="0.4" />
+      <text x={x + padX} y={y} fontSize={fontSize} fill="#f8fafc">{text}</text>
+    </g>
+  );
 }
 
 function markerShape(shape: string, x: number, y: number, fill: string, stroke: string) {
@@ -165,7 +184,7 @@ export function SceneMap({ data, state, dragPos, onPick, onClearPick, onDragChan
 
           {state.layers.zones ? zones.map((row) => {
             const z = row.zone;
-            const countText = row.count ? ` · ${row.count}人` : "";
+            const plaque = zoneMapPlaque({ ...row, risk: row.zone.risk });
             return (
               <g key={z.id} data-pick={z.id}
                 className={`scene-zone${row.filterOn ? " is-track-filter" : ""}${row.hot ? " is-hot" : ""}`}
@@ -175,7 +194,7 @@ export function SceneMap({ data, state, dragPos, onPick, onClearPick, onDragChan
                   strokeDasharray={row.dash} rx="2" />
                 <text x={(z.x ?? 0) + 3} y={(z.y ?? 0) + Math.min((z.h ?? 0) - 4, row.fontSize + 2)}
                   fontSize={row.fontSize} fill="#fff" filter="url(#scene-label-shadow)">
-                  {row.label}{countText}
+                  {plaque}
                 </text>
               </g>
             );
@@ -231,6 +250,7 @@ export function SceneMap({ data, state, dragPos, onPick, onClearPick, onDragChan
                   <circle cx={x} cy={y} r="11" fill="none" stroke="#38bdf8" strokeWidth="1.2"
                     strokeDasharray="4 3" pointerEvents="none" />
                 ) : null}
+                <MapPlaque x={x + 8} y={y + 4} text={cameraMapPlaque(cam)} />
               </g>
             );
           }) : null}
@@ -249,9 +269,7 @@ export function SceneMap({ data, state, dragPos, onPick, onClearPick, onDragChan
                   <circle cx={cx} cy={cy} r="5"
                     fill={personLocAbnormal(person) ? "#ef4444" : "#f8fafc"}
                     stroke="#0f172a" strokeWidth="1" />
-                  <text x={cx + 8} y={cy + 4} fontSize="11" fill="#fff" filter="url(#scene-label-shadow)">
-                    {person.name}
-                  </text>
+                  <MapPlaque x={cx + 8} y={cy + 4} text={personMapPlaque(person)} />
                 </g>
               );
             }) : null}
@@ -263,6 +281,7 @@ export function SceneMap({ data, state, dragPos, onPick, onClearPick, onDragChan
                 onClick={(event) => { event.stopPropagation(); if (!state.trackMode) onPick(item.id); }}>
                 <polygon points={`${item.x},${(item.y ?? 0) - 10} ${(item.x ?? 0) - 7},${(item.y ?? 0) + 5} ${(item.x ?? 0) + 7},${(item.y ?? 0) + 5}`}
                   fill="#ef4444" stroke="#fecaca" strokeWidth="1" />
+                <MapPlaque x={(item.x ?? 0) + 9} y={(item.y ?? 0) + 4} text={alertMapPlaque(item)} />
               </g>
             )) : null}
         </g>

@@ -482,6 +482,30 @@ export interface MapZone {
   isKey: boolean;
 }
 
+function joinPlaqueParts(...parts: Array<string | number | null | undefined>): string {
+  return parts.map((part) => String(part ?? "").trim()).filter(Boolean).join(" · ");
+}
+
+/** 地图标牌：点位旁短文案，详情仍看右侧对象卡 */
+export function personMapPlaque(person: { name?: string; id?: string; job?: string }): string {
+  return joinPlaqueParts(person.name || person.id || "人员", person.job);
+}
+
+export function zoneMapPlaque(row: Pick<MapZone, "label" | "count"> & { risk?: string }): string {
+  return joinPlaqueParts(row.label, row.risk, row.count ? `${row.count}人` : "");
+}
+
+export function cameraMapPlaque(cam: CameraItem): string {
+  const mapped = typeof cam.mapLabel === "string" ? cam.mapLabel.trim() : "";
+  const title = mapped || cam.name || cam.code || cam.id;
+  return joinPlaqueParts(title, cam.online ? "在线" : "离线");
+}
+
+export function alertMapPlaque(alert: AlertItem): string {
+  const level = alert.level != null ? LEVEL_NAME[alert.level] : "";
+  return joinPlaqueParts(alert.type || alert.id, level);
+}
+
 export function mapZones(data: SafetyData | null, state: OverviewState): MapZone[] {
   return filteredZones(data, state.plant).map((zone) => {
     const count = (data?.people || []).filter((person) => person.zone === zone.id).length;

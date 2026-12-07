@@ -164,6 +164,16 @@ export interface TimelineEntry {
   note?: string;
 }
 
+/** 告警办理环节上传的现场图片、PDF 等材料（原型内嵌 data URL） */
+export interface AlertDisposeAttachment {
+  id: string;
+  name: string;
+  mime?: string;
+  dataUrl: string;
+  time?: string;
+  actor?: string;
+}
+
 export interface AlertItem {
   id: string;
   status?: string;
@@ -184,6 +194,7 @@ export interface AlertItem {
   notify?: string;
   eventIds?: string[];
   timeline?: TimelineEntry[];
+  attachments?: AlertDisposeAttachment[];
   workSuppressed?: boolean;
   [key: string]: unknown;
 }

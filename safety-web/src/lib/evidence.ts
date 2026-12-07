@@ -6,7 +6,7 @@
 import { allEvents } from "@/lib/analysis";
 import { cameraName, inferLocTrigger } from "@/lib/archive";
 import { publicUrl } from "@/lib/publicUrl";
-import type { AiAlgo, CameraItem, SafetyData, SafetyEvent, AlertItem } from "@/types/safety";
+import type { AiAlgo, AlertDisposeAttachment, CameraItem, SafetyData, SafetyEvent, AlertItem } from "@/types/safety";
 
 const SCENE_STILLS_RAW: Record<string, string> = {
   sx: "/assets/scenes/scene-sx.jpg",
@@ -198,6 +198,21 @@ function alertEvidenceSpec(
     src: still.src,
     pos: still.pos,
   };
+}
+
+export function alertDisposeAttachmentSpecs(rows: AlertDisposeAttachment[]): EvidenceSpec[] {
+  return rows.map((row) => {
+    const image = (row.mime || "").startsWith("image/") || /\.(png|jpe?g|gif|webp|bmp)$/i.test(row.name);
+    return {
+      kind: image ? "image" : "video",
+      title: row.name,
+      cap: row.time ? `${row.time} · 上传材料` : "上传材料",
+      meta: row.actor || "办理附件",
+      badge: image ? "现场图片" : "附件材料",
+      src: image ? row.dataUrl : "",
+      pos: "center",
+    };
+  });
 }
 
 export function nearbyCams(data: SafetyData | null, x: number, y: number): Array<CameraItem & { dist: number }> {

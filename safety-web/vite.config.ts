@@ -12,6 +12,9 @@ const base = process.env.APP_BASE || "/";
 export default defineConfig({
   base,
   plugins: [TanStackRouterVite(), react(), tsConfigPaths()],
+  optimizeDeps: {
+    include: ["html2canvas", "jspdf", "jszip"],
+  },
   publicDir: "public",
   server: {
     host: true,

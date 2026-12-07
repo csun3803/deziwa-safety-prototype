@@ -1412,7 +1412,8 @@ function defaultWorkTypeSeeds() {
         { name: "承重梁、柱能承受作业过程最大负荷的要求", fills: [] },
         { name: "作业现场四周已设置警戒", fills: [] },
         { name: "屋顶等斜面作业设置有牢固可靠的安全绳、安全网及相关防护措施", fills: [] },
-        { name: "禁止在石棉瓦等不承重的物件上行走或停留", fills: [] }
+        { name: "禁止在石棉瓦等不承重的物件上行走或停留", fills: [] },
+        { name: "其他安全措施", fills: ["说明"] }
       ],
       approval: WORK_APPROVAL_DEFAULT.map((row) => ({ ...row })),
       riskOptions: ["高处坠落", "物体打击", "触电"],
@@ -1550,6 +1551,13 @@ function normalizeWorkOrder(order, type) {
 }
 
 /* paperDemoOrders */
+const PAPER_ARCHIVE_TICKET_IDS = new Set([
+  "WO-261106-01",
+  "WO-261106-04",
+  "WO-261104-02",
+  "WO-261015-04"
+]);
+
 function paperDemoOrders() {
   return {
     "WO-261106-01": {
@@ -1560,7 +1568,8 @@ function paperDemoOrders() {
       plant: "选矿分厂",
       applyOrg: "选矿分厂",
       applicant: "赵宁",
-      content: "支架加固",
+      content: "磨矿区支架加固焊接",
+      hotSpot: "磨矿区支架焊缝",
       zoneIds: ["z-crush"],
       place: "磨矿区",
       start: "2026-11-06 08:00",
@@ -1640,7 +1649,8 @@ function paperDemoOrders() {
         { name: "承重梁、柱能承受作业过程最大负荷的要求", result: "否", confirmer: "李成", fills: {} },
         { name: "作业现场四周已设置警戒", result: "是", confirmer: "李成", fills: {} },
         { name: "屋顶等斜面作业设置有牢固可靠的安全绳、安全网及相关防护措施", result: "否", confirmer: "李成", fills: {} },
-        { name: "禁止在石棉瓦等不承重的物件上行走或停留", result: "否", confirmer: "李成", fills: {} }
+        { name: "禁止在石棉瓦等不承重的物件上行走或停留", result: "否", confirmer: "李成", fills: {} },
+        { name: "其他安全措施", result: "是", confirmer: "李成", fills: { 说明: "槽顶周边设警戒" } }
       ],
       gasChecks: [],
       briefBy: "李成",
@@ -1655,6 +1665,404 @@ function paperDemoOrders() {
       timeline: [
         { status: "待审批", time: "08:20", actor: "穆萨", note: "提交审批" },
         { status: "已签发", time: "08:36", actor: "苏晨", note: "四方签批完成" }
+      ]
+    },
+    "WO-261106-04": {
+      id: "WO-261106-04",
+      typeId: "wt-height",
+      level: 2,
+      status: "待销项",
+      plant: "选矿分厂",
+      applyOrg: "选矿分厂",
+      applicant: "赵宁",
+      content: "总降变电站电缆桥架检修",
+      height: "8m",
+      zoneIds: ["z-sub"],
+      place: "总降变电站",
+      start: "2026-11-06 07:30",
+      end: "2026-11-06 15:30",
+      people: [
+        { name: "赵宁", roleOnTicket: "申请人", cert: "", certNo: "", qual: "合格" },
+        { name: "赵宁", roleOnTicket: "作业负责人", cert: "高处作业证", certNo: "WAH-102", qual: "合格" },
+        { name: "赵宁", roleOnTicket: "作业人", cert: "高处作业证", certNo: "WAH-102", qual: "合格" },
+        { name: "张磊", roleOnTicket: "监护人", cert: "监护资格", certNo: "GRD-011", qual: "合格" }
+      ],
+      risks: ["高处坠落", "触电"],
+      riskNote: "带电区域邻近作业，保持安全距离。",
+      measures: [
+        { name: "作业人员身体条件符合要求", result: "是", confirmer: "张磊", fills: {} },
+        { name: "作业人员着装符合工作要求", result: "是", confirmer: "张磊", fills: {} },
+        { name: "作业人员佩戴合格的安全帽", result: "是", confirmer: "张磊", fills: {} },
+        { name: "作业人员佩戴安全带，安全带高挂低用", result: "是", confirmer: "张磊", fills: {} },
+        { name: "作业人员携带有工具袋及安全绳", result: "是", confirmer: "张磊", fills: {} },
+        { name: "现场搭设的脚手架、防护网、围栏、挡脚板、跳板符合安全规定", result: "是", confirmer: "张磊", fills: {} },
+        { name: "垂直分层作业中间有隔离设施", result: "否", confirmer: "张磊", fills: {} },
+        { name: "上下梯子、绳子符合安全规定", result: "是", confirmer: "张磊", fills: {} },
+        { name: "承重梁、柱能承受作业过程最大负荷的要求", result: "是", confirmer: "张磊", fills: {} },
+        { name: "作业现场四周已设置警戒", result: "是", confirmer: "张磊", fills: {} },
+        { name: "屋顶等斜面作业设置有牢固可靠的安全绳、安全网及相关防护措施", result: "否", confirmer: "张磊", fills: {} },
+        { name: "禁止在石棉瓦等不承重的物件上行走或停留", result: "是", confirmer: "张磊", fills: {} },
+        { name: "其他安全措施", result: "是", confirmer: "张磊", fills: { 说明: "邻近带电设备设专人监护" } }
+      ],
+      gasChecks: [],
+      briefBy: "赵宁",
+      guardian: "张磊",
+      briefedTo: "赵宁",
+      approvals: [
+        { step: "作业单位意见", role: "作业负责人", result: "同意", opinion: "同意", actor: "赵宁", time: "07:00" },
+        { step: "区域单位意见", role: "分厂值班员", result: "同意", opinion: "同意", actor: "张磊", time: "07:06" },
+        { step: "安全管理部门意见", role: "安环专工", result: "同意", opinion: "同意", actor: "周安", time: "07:10" },
+        { step: "公司领导审批意见", role: "公司领导", result: "同意", opinion: "同意", actor: "苏晨", time: "07:12" }
+      ],
+      timeline: [
+        { status: "待审批", time: "06:50", actor: "赵宁", note: "提交审批" },
+        { status: "已签发", time: "07:12", actor: "苏晨", note: "四方签批完成" },
+        { status: "作业中", time: "07:35", actor: "赵宁", note: "开始桥架检修" },
+        { status: "待销项", time: "14:50", actor: "赵宁", note: "作业结束，申请销项" }
+      ]
+    },
+    "WO-261104-02": {
+      id: "WO-261104-02",
+      typeId: "wt-height",
+      level: 2,
+      status: "已归档",
+      plant: "湿法分厂",
+      applyOrg: "湿法分厂",
+      applicant: "张卫东",
+      content: "萃取槽顶平台检修、更换护栏",
+      height: "12m",
+      zoneIds: ["z-sx"],
+      place: "萃取+洗涤+反萃区",
+      start: "2026-11-04 08:00",
+      end: "2026-11-04 12:00",
+      acceptedAt: "2026-11-04 12:10",
+      closedAt: "2026-11-04 12:10",
+      acceptor: "李成",
+      people: [
+        { name: "张卫东", roleOnTicket: "申请人", cert: "", certNo: "", qual: "合格" },
+        { name: "张卫东", roleOnTicket: "作业负责人", cert: "高处作业证", certNo: "WAH-090", qual: "合格" },
+        { name: "张卫东", roleOnTicket: "作业人", cert: "高处作业证", certNo: "WAH-090", qual: "合格" },
+        { name: "李成", roleOnTicket: "监护人", cert: "监护资格", certNo: "GRD-007", qual: "合格" }
+      ],
+      risks: ["高处坠落", "物体打击"],
+      riskNote: "槽顶边缘作业，工具防坠落。",
+      measures: [
+        { name: "作业人员身体条件符合要求", result: "是", confirmer: "李成", fills: {} },
+        { name: "作业人员着装符合工作要求", result: "是", confirmer: "李成", fills: {} },
+        { name: "作业人员佩戴合格的安全帽", result: "是", confirmer: "李成", fills: {} },
+        { name: "作业人员佩戴安全带，安全带高挂低用", result: "是", confirmer: "李成", fills: {} },
+        { name: "作业人员携带有工具袋及安全绳", result: "是", confirmer: "李成", fills: {} },
+        { name: "现场搭设的脚手架、防护网、围栏、挡脚板、跳板符合安全规定", result: "是", confirmer: "李成", fills: {} },
+        { name: "垂直分层作业中间有隔离设施", result: "否", confirmer: "李成", fills: {} },
+        { name: "上下梯子、绳子符合安全规定", result: "是", confirmer: "李成", fills: {} },
+        { name: "承重梁、柱能承受作业过程最大负荷的要求", result: "是", confirmer: "李成", fills: {} },
+        { name: "作业现场四周已设置警戒", result: "是", confirmer: "李成", fills: {} },
+        { name: "屋顶等斜面作业设置有牢固可靠的安全绳、安全网及相关防护措施", result: "否", confirmer: "李成", fills: {} },
+        { name: "禁止在石棉瓦等不承重的物件上行走或停留", result: "是", confirmer: "李成", fills: {} },
+        { name: "其他安全措施", result: "是", confirmer: "李成", fills: { 说明: "槽顶周边设警戒专人值守" } }
+      ],
+      gasChecks: [],
+      briefBy: "张卫东",
+      guardian: "李成",
+      briefedTo: "张卫东",
+      approvals: [
+        { step: "作业单位意见", role: "作业负责人", result: "同意", opinion: "同意", actor: "张卫东", time: "07:40" },
+        { step: "区域单位意见", role: "分厂值班员", result: "同意", opinion: "同意", actor: "李成", time: "07:48" },
+        { step: "安全管理部门意见", role: "安环专工", result: "同意", opinion: "同意", actor: "周安", time: "07:55" },
+        { step: "公司领导审批意见", role: "公司领导", result: "同意", opinion: "同意", actor: "苏晨", time: "08:02" }
+      ],
+      timeline: [
+        { status: "待审批", time: "07:40", actor: "张卫东", note: "提交审批" },
+        { status: "已签发", time: "08:02", actor: "苏晨", note: "四方签批完成" },
+        { status: "作业中", time: "08:05", actor: "张卫东", note: "槽顶检修" },
+        { status: "已归档", time: "12:10", actor: "李成", note: "销项" }
+      ]
+    },
+    "WO-261015-04": {
+      id: "WO-261015-04",
+      typeId: "wt-hot",
+      level: 2,
+      status: "已归档",
+      plant: "选矿分厂",
+      applyOrg: "选矿分厂",
+      applicant: "张磊",
+      content: "磨矿区皮带机架加固焊接",
+      hotSpot: "磨矿区皮带机架焊缝",
+      zoneIds: ["z-crush"],
+      place: "磨矿区",
+      start: "2026-10-15 08:00",
+      end: "2026-10-15 16:00",
+      acceptedAt: "2026-10-15 16:20",
+      closedAt: "2026-10-15 16:20",
+      acceptor: "赵宁",
+      people: [
+        { name: "张磊", roleOnTicket: "申请人", cert: "", certNo: "", qual: "合格" },
+        { name: "赵宁", roleOnTicket: "作业负责人", cert: "监护资格", certNo: "GRD-012", qual: "合格" },
+        { name: "张磊", roleOnTicket: "作业人", cert: "动火作业证", certNo: "DH-049", qual: "合格" },
+        { name: "张磊", roleOnTicket: "动火人", cert: "特种作业资格证", certNo: "049", qual: "合格" },
+        { name: "赵宁", roleOnTicket: "监护人", cert: "监护资格", certNo: "GRD-012", qual: "合格" }
+      ],
+      risks: ["火灾", "触电"],
+      riskNote: "",
+      measures: [
+        { name: "动火设备内部构件清理干净，蒸汽吹扫或水洗合格，达到动火条件", result: "是", confirmer: "赵宁", fills: {} },
+        { name: "断开与动火设备相连接的所有管线，加盲板", result: "不适用", confirmer: "赵宁", fills: { 盲板块数: "" } },
+        { name: "动火点周围的下水道、地漏、地沟、电缆沟等已清除易燃物，并已采取覆盖、铺沙、水封等手段进行隔离", result: "是", confirmer: "赵宁", fills: {} },
+        { name: "罐区内动火点同一围堰内和防火间距内的油罐不同时进行脱水作业", result: "是", confirmer: "赵宁", fills: {} },
+        { name: "高处作业已采取防火花飞溅措施", result: "是", confirmer: "赵宁", fills: {} },
+        { name: "动火点周围易燃物已清除", result: "是", confirmer: "赵宁", fills: {} },
+        { name: "电焊回路线已接在焊件上，把线未穿过下水井或其他设备搭接", result: "是", confirmer: "赵宁", fills: {} },
+        { name: "乙炔气瓶直立有防倾倒措施，气瓶间距大于5m，与明火间距大于10m", result: "不适用", confirmer: "赵宁", fills: {} },
+        { name: "现场配备消防带、灭火器、铁锹、消防沙、灭火毯", result: "是", confirmer: "赵宁", fills: { 消防带根数: "2", 灭火器个数: "2", 铁锹把数: "2", 消防沙桶数: "1", 灭火毯块数: "1" } },
+        { name: "其他安全措施", result: "是", confirmer: "赵宁", fills: { 说明: "专人监护" } }
+      ],
+      gasChecks: [
+        { time: "2026-10-15 07:40", lel: "2", sampler: "赵宁" }
+      ],
+      gasStandard: "可燃气体浓度 <20%LEL",
+      briefBy: "赵宁",
+      guardian: "赵宁",
+      briefedTo: "张磊",
+      approvals: [
+        { step: "作业单位意见", role: "作业负责人", result: "同意", opinion: "同意", actor: "赵宁", time: "07:30" },
+        { step: "区域单位意见", role: "分厂值班员", result: "同意", opinion: "同意", actor: "赵宁", time: "07:38" },
+        { step: "安全管理部门意见", role: "安环专工", result: "同意", opinion: "同意", actor: "周安", time: "07:45" },
+        { step: "公司领导审批意见", role: "公司领导", result: "同意", opinion: "同意", actor: "苏晨", time: "07:52" }
+      ],
+      timeline: [
+        { status: "待审批", time: "07:30", actor: "张磊", note: "提交审批" },
+        { status: "已签发", time: "07:52", actor: "苏晨", note: "四方签批完成" },
+        { status: "作业中", time: "08:10", actor: "张磊", note: "焊接监护" },
+        { status: "已归档", time: "16:20", actor: "赵宁", note: "销项。对应烟火告警已关闭" }
+      ]
+    },
+    "WO-261028-01": {
+      id: "WO-261028-01",
+      typeId: "wt-hot",
+      level: 2,
+      status: "已归档",
+      plant: "湿法分厂",
+      applyOrg: "湿法分厂",
+      applicant: "穆萨",
+      content: "铜电积槽体焊缝补焊",
+      hotSpot: "铜电积区槽体东侧焊缝",
+      zoneIds: ["z-ew"],
+      place: "铜电积区",
+      start: "2026-10-28 08:00",
+      end: "2026-10-28 14:00",
+      acceptedAt: "2026-10-28 14:25",
+      closedAt: "2026-10-28 14:25",
+      acceptor: "李成",
+      people: [
+        { name: "穆萨", roleOnTicket: "申请人", cert: "", certNo: "", qual: "合格" },
+        { name: "李成", roleOnTicket: "作业负责人", cert: "监护资格", certNo: "GRD-007", qual: "合格" },
+        { name: "穆萨", roleOnTicket: "作业人", cert: "动火作业证", certNo: "DH-051", qual: "合格" },
+        { name: "穆萨", roleOnTicket: "动火人", cert: "特种作业资格证", certNo: "051", qual: "合格" },
+        { name: "李成", roleOnTicket: "监护人", cert: "监护资格", certNo: "GRD-007", qual: "合格" }
+      ],
+      risks: ["火灾", "触电"],
+      riskNote: "槽区潮湿，加强监护。",
+      measures: [
+        { name: "动火设备内部构件清理干净，蒸汽吹扫或水洗合格，达到动火条件", result: "是", confirmer: "李成", fills: {} },
+        { name: "断开与动火设备相连接的所有管线，加盲板", result: "不适用", confirmer: "李成", fills: { 盲板块数: "" } },
+        { name: "动火点周围的下水道、地漏、地沟、电缆沟等已清除易燃物，并已采取覆盖、铺沙、水封等手段进行隔离", result: "是", confirmer: "李成", fills: {} },
+        { name: "罐区内动火点同一围堰内和防火间距内的油罐不同时进行脱水作业", result: "是", confirmer: "李成", fills: {} },
+        { name: "高处作业已采取防火花飞溅措施", result: "是", confirmer: "李成", fills: {} },
+        { name: "动火点周围易燃物已清除", result: "是", confirmer: "李成", fills: {} },
+        { name: "电焊回路线已接在焊件上，把线未穿过下水井或其他设备搭接", result: "是", confirmer: "李成", fills: {} },
+        { name: "乙炔气瓶直立有防倾倒措施，气瓶间距大于5m，与明火间距大于10m", result: "不适用", confirmer: "李成", fills: {} },
+        { name: "现场配备消防带、灭火器、铁锹、消防沙、灭火毯", result: "是", confirmer: "李成", fills: { 消防带根数: "2", 灭火器个数: "2", 铁锹把数: "2", 消防沙桶数: "1", 灭火毯块数: "1" } },
+        { name: "其他安全措施", result: "是", confirmer: "李成", fills: { 说明: "槽顶设警戒" } }
+      ],
+      gasChecks: [
+        { time: "2026-10-28 07:45", lel: "1", sampler: "李成" },
+        { time: "2026-10-28 10:20", lel: "0", sampler: "李成" },
+        { time: "2026-10-28 13:05", lel: "2", sampler: "穆萨" },
+      ],
+      gasStandard: "可燃气体浓度 <20%LEL",
+      briefBy: "李成",
+      guardian: "李成",
+      briefedTo: "穆萨",
+      approvals: [
+        { step: "作业单位意见", role: "作业负责人", result: "同意", opinion: "同意", actor: "李成", time: "07:50" },
+        { step: "区域单位意见", role: "分厂值班员", result: "同意", opinion: "同意", actor: "李成", time: "07:55" },
+        { step: "安全管理部门意见", role: "安环专工", result: "同意", opinion: "同意", actor: "周安", time: "08:00" },
+        { step: "公司领导审批意见", role: "公司领导", result: "同意", opinion: "同意", actor: "苏晨", time: "08:02" }
+      ],
+      timeline: [
+        { status: "待审批", time: "07:50", actor: "穆萨", note: "提交审批" },
+        { status: "已签发", time: "08:02", actor: "苏晨", note: "四方签批完成" },
+        { status: "作业中", time: "08:15", actor: "穆萨", note: "槽体补焊" },
+        { status: "已归档", time: "14:25", actor: "李成", note: "销项" }
+      ]
+    },
+    "WO-261025-03": {
+      id: "WO-261025-03",
+      typeId: "wt-hot",
+      level: 2,
+      status: "已归档",
+      plant: "选矿分厂",
+      applyOrg: "选矿分厂",
+      applicant: "穆萨",
+      content: "仓库区货架维修焊接",
+      hotSpot: "1-6号仓库北侧货架立柱",
+      zoneIds: ["z-wh"],
+      place: "1-6号仓库区",
+      start: "2026-10-25 09:00",
+      end: "2026-10-25 17:00",
+      acceptedAt: "2026-10-25 17:10",
+      closedAt: "2026-10-25 17:10",
+      acceptor: "赵宁",
+      people: [
+        { name: "穆萨", roleOnTicket: "申请人", cert: "", certNo: "", qual: "合格" },
+        { name: "赵宁", roleOnTicket: "作业负责人", cert: "监护资格", certNo: "GRD-012", qual: "合格" },
+        { name: "穆萨", roleOnTicket: "作业人", cert: "动火作业证", certNo: "DH-051", qual: "合格" },
+        { name: "穆萨", roleOnTicket: "动火人", cert: "特种作业资格证", certNo: "051", qual: "合格" },
+        { name: "赵宁", roleOnTicket: "监护人", cert: "监护资格", certNo: "GRD-012", qual: "合格" }
+      ],
+      risks: ["火灾"],
+      riskNote: "",
+      measures: [
+        { name: "动火设备内部构件清理干净，蒸汽吹扫或水洗合格，达到动火条件", result: "是", confirmer: "赵宁", fills: {} },
+        { name: "断开与动火设备相连接的所有管线，加盲板", result: "不适用", confirmer: "赵宁", fills: { 盲板块数: "" } },
+        { name: "动火点周围的下水道、地漏、地沟、电缆沟等已清除易燃物，并已采取覆盖、铺沙、水封等手段进行隔离", result: "是", confirmer: "赵宁", fills: {} },
+        { name: "罐区内动火点同一围堰内和防火间距内的油罐不同时进行脱水作业", result: "是", confirmer: "赵宁", fills: {} },
+        { name: "高处作业已采取防火花飞溅措施", result: "不适用", confirmer: "赵宁", fills: {} },
+        { name: "动火点周围易燃物已清除", result: "是", confirmer: "赵宁", fills: {} },
+        { name: "电焊回路线已接在焊件上，把线未穿过下水井或其他设备搭接", result: "是", confirmer: "赵宁", fills: {} },
+        { name: "乙炔气瓶直立有防倾倒措施，气瓶间距大于5m，与明火间距大于10m", result: "不适用", confirmer: "赵宁", fills: {} },
+        { name: "现场配备消防带、灭火器、铁锹、消防沙、灭火毯", result: "是", confirmer: "赵宁", fills: { 消防带根数: "2", 灭火器个数: "2", 铁锹把数: "2", 消防沙桶数: "1", 灭火毯块数: "1" } },
+        { name: "其他安全措施", result: "是", confirmer: "赵宁", fills: { 说明: "仓库内禁烟标识复核" } }
+      ],
+      gasChecks: [{ time: "2026-10-25 08:50", lel: "0", sampler: "赵宁" }],
+      gasStandard: "可燃气体浓度 <20%LEL",
+      briefBy: "赵宁",
+      guardian: "赵宁",
+      briefedTo: "穆萨",
+      approvals: [
+        { step: "作业单位意见", role: "作业负责人", result: "同意", opinion: "同意", actor: "赵宁", time: "08:40" },
+        { step: "区域单位意见", role: "分厂值班员", result: "同意", opinion: "同意", actor: "赵宁", time: "08:48" },
+        { step: "安全管理部门意见", role: "安环专工", result: "同意", opinion: "同意", actor: "周安", time: "08:52" },
+        { step: "公司领导审批意见", role: "公司领导", result: "同意", opinion: "同意", actor: "苏晨", time: "08:58" }
+      ],
+      timeline: [
+        { status: "待审批", time: "08:40", actor: "穆萨", note: "提交审批" },
+        { status: "已签发", time: "08:58", actor: "苏晨", note: "四方签批完成" },
+        { status: "作业中", time: "09:20", actor: "穆萨", note: "货架维修焊接" },
+        { status: "已归档", time: "17:10", actor: "赵宁", note: "销项" }
+      ]
+    },
+    "WO-261020-02": {
+      id: "WO-261020-02",
+      typeId: "wt-height",
+      level: 2,
+      status: "已归档",
+      plant: "湿法分厂",
+      applyOrg: "湿法分厂",
+      applicant: "穆萨",
+      content: "浸出区钢结构防腐检修",
+      height: "6m",
+      zoneIds: ["z-leach"],
+      place: "浸出区",
+      start: "2026-10-20 08:00",
+      end: "2026-10-20 12:00",
+      acceptedAt: "2026-10-20 12:05",
+      closedAt: "2026-10-20 12:05",
+      acceptor: "李成",
+      people: [
+        { name: "穆萨", roleOnTicket: "申请人", cert: "", certNo: "", qual: "合格" },
+        { name: "穆萨", roleOnTicket: "作业负责人", cert: "高处作业证", certNo: "WAH-118", qual: "合格" },
+        { name: "穆萨", roleOnTicket: "作业人", cert: "高处作业证", certNo: "WAH-118", qual: "合格" },
+        { name: "李成", roleOnTicket: "监护人", cert: "监护资格", certNo: "GRD-007", qual: "合格" }
+      ],
+      risks: ["高处坠落", "物体打击"],
+      riskNote: "管廊下方通行警戒线。",
+      measures: [
+        { name: "作业人员身体条件符合要求", result: "是", confirmer: "李成", fills: {} },
+        { name: "作业人员着装符合工作要求", result: "是", confirmer: "李成", fills: {} },
+        { name: "作业人员佩戴合格的安全帽", result: "是", confirmer: "李成", fills: {} },
+        { name: "作业人员佩戴安全带，安全带高挂低用", result: "是", confirmer: "李成", fills: {} },
+        { name: "作业人员携带有工具袋及安全绳", result: "是", confirmer: "李成", fills: {} },
+        { name: "现场搭设的脚手架、防护网、围栏、挡脚板、跳板符合安全规定", result: "是", confirmer: "李成", fills: {} },
+        { name: "垂直分层作业中间有隔离设施", result: "否", confirmer: "李成", fills: {} },
+        { name: "上下梯子、绳子符合安全规定", result: "是", confirmer: "李成", fills: {} },
+        { name: "承重梁、柱能承受作业过程最大负荷的要求", result: "是", confirmer: "李成", fills: {} },
+        { name: "作业现场四周已设置警戒", result: "是", confirmer: "李成", fills: {} },
+        { name: "屋顶等斜面作业设置有牢固可靠的安全绳、安全网及相关防护措施", result: "否", confirmer: "李成", fills: {} },
+        { name: "禁止在石棉瓦等不承重的物件上行走或停留", result: "是", confirmer: "李成", fills: {} },
+        { name: "其他安全措施", result: "是", confirmer: "李成", fills: { 说明: "下方设专人监护" } }
+      ],
+      gasChecks: [],
+      briefBy: "穆萨",
+      guardian: "李成",
+      briefedTo: "穆萨",
+      approvals: [
+        { step: "作业单位意见", role: "作业负责人", result: "同意", opinion: "同意", actor: "穆萨", time: "07:30" },
+        { step: "区域单位意见", role: "分厂值班员", result: "同意", opinion: "同意", actor: "李成", time: "07:38" },
+        { step: "安全管理部门意见", role: "安环专工", result: "同意", opinion: "同意", actor: "周安", time: "07:42" },
+        { step: "公司领导审批意见", role: "公司领导", result: "同意", opinion: "同意", actor: "苏晨", time: "07:48" }
+      ],
+      timeline: [
+        { status: "待审批", time: "07:30", actor: "穆萨", note: "提交审批" },
+        { status: "已签发", time: "07:48", actor: "苏晨", note: "四方签批完成" },
+        { status: "作业中", time: "08:10", actor: "穆萨", note: "钢结构防腐检修" },
+        { status: "已归档", time: "12:05", actor: "李成", note: "销项" }
+      ]
+    },
+    "WO-261012-06": {
+      id: "WO-261012-06",
+      typeId: "wt-hot",
+      level: 1,
+      status: "已归档",
+      plant: "选矿分厂",
+      applyOrg: "选矿分厂",
+      applicant: "张磊",
+      content: "总降变电站电缆沟盖板焊接",
+      hotSpot: "总降变电站电缆沟东侧盖板",
+      zoneIds: ["z-sub"],
+      place: "总降变电站",
+      start: "2026-10-12 08:00",
+      end: "2026-10-12 16:00",
+      acceptedAt: "2026-10-12 16:15",
+      closedAt: "2026-10-12 16:15",
+      acceptor: "赵宁",
+      people: [
+        { name: "张磊", roleOnTicket: "申请人", cert: "", certNo: "", qual: "合格" },
+        { name: "赵宁", roleOnTicket: "作业负责人", cert: "监护资格", certNo: "GRD-012", qual: "合格" },
+        { name: "张磊", roleOnTicket: "作业人", cert: "动火作业证", certNo: "DH-049", qual: "合格" },
+        { name: "张磊", roleOnTicket: "动火人", cert: "特种作业资格证", certNo: "049", qual: "合格" },
+        { name: "赵宁", roleOnTicket: "监护人", cert: "监护资格", certNo: "GRD-012", qual: "合格" }
+      ],
+      risks: ["火灾", "触电"],
+      riskNote: "邻近带电设备保持安全距离。",
+      measures: [
+        { name: "动火设备内部构件清理干净，蒸汽吹扫或水洗合格，达到动火条件", result: "是", confirmer: "赵宁", fills: {} },
+        { name: "断开与动火设备相连接的所有管线，加盲板", result: "不适用", confirmer: "赵宁", fills: { 盲板块数: "" } },
+        { name: "动火点周围的下水道、地漏、地沟、电缆沟等已清除易燃物，并已采取覆盖、铺沙、水封等手段进行隔离", result: "是", confirmer: "赵宁", fills: {} },
+        { name: "罐区内动火点同一围堰内和防火间距内的油罐不同时进行脱水作业", result: "是", confirmer: "赵宁", fills: {} },
+        { name: "高处作业已采取防火花飞溅措施", result: "不适用", confirmer: "赵宁", fills: {} },
+        { name: "动火点周围易燃物已清除", result: "是", confirmer: "赵宁", fills: {} },
+        { name: "电焊回路线已接在焊件上，把线未穿过下水井或其他设备搭接", result: "是", confirmer: "赵宁", fills: {} },
+        { name: "乙炔气瓶直立有防倾倒措施，气瓶间距大于5m，与明火间距大于10m", result: "不适用", confirmer: "赵宁", fills: {} },
+        { name: "现场配备消防带、灭火器、铁锹、消防沙、灭火毯", result: "是", confirmer: "赵宁", fills: { 消防带根数: "2", 灭火器个数: "2", 铁锹把数: "2", 消防沙桶数: "1", 灭火毯块数: "1" } },
+        { name: "其他安全措施", result: "是", confirmer: "赵宁", fills: { 说明: "电缆沟内可燃物清理复核" } }
+      ],
+      gasChecks: [{ time: "2026-10-12 07:35", lel: "0", sampler: "赵宁" }],
+      gasStandard: "可燃气体浓度 <20%LEL",
+      briefBy: "赵宁",
+      guardian: "赵宁",
+      briefedTo: "张磊",
+      approvals: [
+        { step: "作业单位意见", role: "作业负责人", result: "同意", opinion: "同意", actor: "赵宁", time: "07:25" },
+        { step: "区域单位意见", role: "分厂值班员", result: "同意", opinion: "同意", actor: "赵宁", time: "07:32" },
+        { step: "安全管理部门意见", role: "安环专工", result: "同意", opinion: "同意", actor: "周安", time: "07:38" },
+        { step: "公司领导审批意见", role: "公司领导", result: "同意", opinion: "同意", actor: "苏晨", time: "07:42" }
+      ],
+      timeline: [
+        { status: "待审批", time: "07:25", actor: "张磊", note: "提交审批" },
+        { status: "已签发", time: "07:42", actor: "苏晨", note: "四方签批完成" },
+        { status: "作业中", time: "08:25", actor: "张磊", note: "电缆沟盖板焊接" },
+        { status: "已归档", time: "16:15", actor: "赵宁", note: "销项" }
       ]
     }
   };
@@ -1671,6 +2079,30 @@ function ensureWorkUsers() {
     if (data.sysUsers.some((u) => u.name === row.name || u.id === row.id)) return;
     data.sysUsers.push({ ...row, status: "启用", source: "组织主数据", mobile: "—", shift: "—" });
   });
+}
+
+function paperDemoIncomplete(order, demo) {
+  if (!order.applicant || !Array.isArray(order.approvals) || !order.approvals.length) return true;
+  if (order.typeId === "wt-hot" && !order.hotSpot) return true;
+  if (order.typeId === "wt-height" && !order.height) return true;
+  const demoNames = (demo.measures || []).map((row) => row.name);
+  const have = new Set((order.measures || []).map((row) => row.name));
+  if (demoNames.some((name) => !have.has(name))) return true;
+  return (order.measures || []).length < (demo.measures || []).length;
+}
+
+function mergePaperArchiveDemo(order, demo, type) {
+  const next = JSON.parse(JSON.stringify(demo));
+  if (order.id === "WO-261106-01" || order.id === "WO-261106-04") {
+    if (order.status) next.status = order.status;
+    if (order.status === "已归档") {
+      if (order.acceptedAt) next.acceptedAt = order.acceptedAt;
+      if (order.closedAt) next.closedAt = order.closedAt;
+      if (order.acceptor) next.acceptor = order.acceptor;
+    }
+    if (Array.isArray(order.timeline) && order.timeline.length) next.timeline = order.timeline;
+  }
+  return normalizeWorkOrder(next, type);
 }
 
 /* ensureWorkCatalog */
@@ -1694,8 +2126,8 @@ function ensureWorkCatalog() {
     if (order.typeId === "wt-confined" || order.typeId === "wt-elec") order.typeId = "wt-height";
     const type = workTypeById(order.typeId);
     const demo = demos[order.id];
-    if (demo && (!Array.isArray(order.approvals) || !order.approvals.length || !order.applicant)) {
-      return JSON.parse(JSON.stringify(demo));
+    if (demo && (PAPER_ARCHIVE_TICKET_IDS.has(order.id) || paperDemoIncomplete(order, demo))) {
+      return mergePaperArchiveDemo(order, demo, type);
     }
     return normalizeWorkOrder(order, type);
   });

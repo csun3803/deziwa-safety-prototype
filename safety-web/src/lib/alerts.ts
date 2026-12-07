@@ -1,7 +1,7 @@
 /** 告警中心（t2）业务口径：从 app.js 的 renderAlertFlow / bindAlertActions 平移 */
 import { LEVEL_NAME, workOrdersForAlert } from "@/lib/analysis";
 import { cameraName, eventsForAlert } from "@/lib/archive";
-import type { AlertItem, CameraItem, SafetyData, SafetyEvent, WorkOrder } from "@/types/safety";
+import type { AlertDisposeAttachment, AlertItem, CameraItem, SafetyData, SafetyEvent, WorkOrder } from "@/types/safety";
 
 export const ALERT_FLOW = ["待签收", "核查中", "处理中", "待复核", "已办结"] as const;
 /** 告警处置阶段：与 ALERT_FLOW 一一对应，进入该状态才出现 */
@@ -245,6 +245,55 @@ function pushLog(data: SafetyData | null, item: AlertItem, status: string, note:
   item.timeline = timeline;
 }
 
+export function alertDisposeSectionTitle(status?: string): string {
+  if (status === "待签收") return "签收说明";
+  if (status === "待复核") return "复核关闭";
+  if (status === "处理中") return "现场处置";
+  if (status === "核查中") return "核查处置";
+  return "办理说明";
+}
+
+export function alertActionRequiresNote(act: string): boolean {
+  return ["check", "false", "sim-field", "close", "back"].includes(act);
+}
+
+export function readAlertAttachmentFiles(files: FileList | File[] | null): Promise<AlertDisposeAttachment[]> {
+  const list = files ? [...files] : [];
+  if (!list.length) return Promise.resolve([]);
+  return Promise.all(list.map((file) => new Promise<AlertDisposeAttachment>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve({
+      id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      name: file.name,
+      mime: file.type || "application/octet-stream",
+      dataUrl: String(reader.result || ""),
+    });
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  })));
+}
+
+function mergeAlertAttachments(
+  data: SafetyData | null,
+  target: AlertItem,
+  incoming: AlertDisposeAttachment[],
+): void {
+  if (!incoming.length) return;
+  const actor = data?.operator?.name || "值班员";
+  const stamped = incoming.map((row) => ({
+    ...row,
+    time: row.time || nowTime(),
+    actor: row.actor || actor,
+  }));
+  target.attachments = [...(target.attachments || []), ...stamped];
+}
+
+function noteWithAttachments(note: string, attachments: AlertDisposeAttachment[]): string {
+  if (!attachments.length) return note;
+  const names = attachments.map((row) => row.name).join("、");
+  return `${note}；附件 ${names}`;
+}
+
 function syncKpis(data: SafetyData | null): void {
   if (!data) return;
   data.kpis = data.kpis || {};
@@ -290,39 +339,48 @@ export function alertHeadActions(data: SafetyData | null, item: AlertItem): {
 }
 
 /** 除「转派 / 升级」外的操作，直接就地变更告警对象 */
-export function applyAlertAction(data: SafetyData | null, item: AlertItem, act: string, note: string): void {
+export function applyAlertAction(
+  data: SafetyData | null,
+  item: AlertItem,
+  act: string,
+  note: string,
+  attachments: AlertDisposeAttachment[] = [],
+): void {
   if (!data) return;
+  if (alertActionRequiresNote(act) && !note.trim()) return;
   const target = (data.alerts || []).find((row) => row.id === item.id);
   if (!target) return;
+  mergeAlertAttachments(data, target, attachments);
+  const body = noteWithAttachments(note, attachments);
   if (act === "ack") {
     target.lastAction = "签收";
+    const ackNote = body || "值班签收";
     const timeline = Array.isArray(target.timeline) ? target.timeline : [];
-    timeline.push({ status: "签收", time: nowTime(), actor: data.operator?.name || "值班员", note: note || "值班签收" });
+    timeline.push({ status: "签收", time: nowTime(), actor: data.operator?.name || "值班员", note: ackNote });
     target.timeline = timeline;
     pushLog(data, target, "核查中", "进入核查");
   } else if (act === "check") {
     target.lastAction = "派现场";
-    pushLog(data, target, "处理中", note || `派${fieldContact(target.plant)}到场处置`);
+    pushLog(data, target, "处理中", body);
   } else if (act === "false") {
     target.lastAction = "误报关闭";
-    pushLog(data, target, "已办结", note || "误报关闭");
+    pushLog(data, target, "已办结", body);
   } else if (act === "sim-field") {
     const contact = fieldContact(target.plant);
     const arrived = nowTime();
-    const tail = note ? `；${note}` : "";
-    const body = `已监护；风险已消除；模拟平板提交${tail}；照片 现场1`;
+    const detail = `已监护；风险已消除；模拟平板提交；${body}`;
     target.arrivedAt = arrived;
     target.status = "待复核";
     const timeline = Array.isArray(target.timeline) ? target.timeline : [];
-    timeline.push({ status: "待复核", time: nowTime(), actor: contact, note: `到场 ${arrived}。${body}` });
+    timeline.push({ status: "待复核", time: nowTime(), actor: contact, note: `到场 ${arrived}。${detail}` });
     target.timeline = timeline;
   } else if (act === "close") {
     target.lastAction = "复核关闭";
-    pushLog(data, target, "已办结", note || "复核通过，风险已消除");
+    pushLog(data, target, "已办结", body);
   } else if (act === "back") {
     const index = Math.max(0, ALERT_FLOW.indexOf((target.status || "") as typeof ALERT_FLOW[number]) - 1);
     target.lastAction = "退回";
-    pushLog(data, target, ALERT_FLOW[index], note || "退回上一节点补充");
+    pushLog(data, target, ALERT_FLOW[index], body);
   }
   syncKpis(data);
 }
@@ -337,7 +395,8 @@ export function applyTransfer(
   if (!data) return;
   const target = (data.alerts || []).find((row) => row.id === item.id);
   if (!target) return;
-  pushLog(data, target, target.status || "待签收", note || `转派给${label}`);
+  const body = note.trim() || `转派给${label}`;
+  pushLog(data, target, target.status || "待签收", body);
   target.assignee = label;
   target.lastAction = "转派";
   target.lastTransferActor = data.operator?.name || "";
@@ -355,7 +414,8 @@ export function applyUpgrade(
   const target = (data.alerts || []).find((row) => row.id === item.id);
   if (!target) return;
   target.level = level;
-  pushLog(data, target, target.status || "待签收", note || `升级为${LEVEL_NAME[level] || level}`);
+  const body = note.trim() || `升级为${LEVEL_NAME[level] || level}`;
+  pushLog(data, target, target.status || "待签收", body);
   syncKpis(data);
 }
 

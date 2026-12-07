@@ -1,0 +1,146 @@
+/* 仅供 PDF 截图 iframe 使用（html2canvas 不支持 oklch，不可链接 mineral/app 全局样式） */
+.work-order-pdf-doc.permit-sheet {
+  position: relative;
+  width: 794px;
+  margin: 0;
+  padding: 18px 20px 22px;
+  background: #fff;
+  color: #111;
+  box-shadow: none;
+  font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", SimSun, serif;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.work-order-pdf-watermark {
+  position: absolute;
+  inset: 12% 8%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(15, 23, 42, 0.08);
+  transform: rotate(-24deg);
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+
+.permit-sheet-head {
+  display: grid;
+  grid-template-columns: 72px 1fr 180px;
+  align-items: end;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.permit-sheet-head h1 {
+  margin: 0;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.permit-sheet-attach,
+.permit-sheet-no {
+  font-size: 12px;
+}
+
+.permit-sheet-no {
+  text-align: right;
+}
+
+.permit-sheet-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  margin: 0;
+}
+
+.permit-sheet-table + .permit-sheet-table {
+  margin-top: -1px;
+}
+
+.permit-sheet th,
+.permit-sheet td {
+  border: 1px solid #111;
+  padding: 5px 6px;
+  vertical-align: middle;
+  word-break: break-word;
+  background: #fff;
+  color: #111;
+  font-size: 12px;
+}
+
+.permit-sheet tbody tr:last-child td,
+.permit-sheet tbody tr:last-child th {
+  border-bottom: 1px solid #111;
+}
+
+.permit-sheet-table th {
+  width: 18%;
+  font-weight: 700;
+  text-align: center;
+}
+
+.permit-col-label {
+  width: 18%;
+}
+
+.permit-col-value {
+  width: 32%;
+}
+
+.permit-sheet-table--gas-grid .permit-col-label {
+  width: 18%;
+}
+
+.permit-sheet-table--gas-grid .permit-col-gas {
+  width: 27.3333%;
+}
+
+.permit-gas-slot {
+  text-align: center;
+}
+
+.permit-measure-head th {
+  text-align: center;
+}
+
+.permit-num,
+.permit-center {
+  text-align: center;
+}
+
+.permit-measure-name {
+  text-align: left;
+}
+
+.permit-note {
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.permit-sign {
+  width: 25%;
+  height: 78px;
+  vertical-align: top;
+  text-align: left;
+}
+
+.permit-sign-label {
+  font-weight: 700;
+}
+
+.permit-sign-body {
+  min-height: 28px;
+  margin: 4px 0;
+}
+
+.permit-sign-name {
+  font-size: 11px;
+}

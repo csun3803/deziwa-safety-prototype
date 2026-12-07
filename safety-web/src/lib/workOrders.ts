@@ -564,14 +564,15 @@ export function applyWorkApproval(
 ): string {
   const node = workPendingApproval(item);
   if (!node) return "";
-  if (reject && !opinion) return "请填写驳回意见。";
+  const text = opinion.trim();
+  if (!text) return reject ? "请填写驳回意见。" : "请填写审批意见。";
   node.result = reject ? "驳回" : "同意";
-  node.opinion = opinion || "同意";
+  node.opinion = text;
   node.actor = data.operator?.name || "值班员";
   node.time = nowTime();
   if (reject) {
     item.status = "已驳回";
-    pushWorkLog(data, item, "已驳回", `${node.step}驳回：${opinion}`);
+    pushWorkLog(data, item, "已驳回", `${node.step}驳回：${text}`);
   } else if (!workPendingApproval(item)) {
     item.status = "已签发";
     pushWorkLog(data, item, "已签发", `${node.step}通过，签发`);

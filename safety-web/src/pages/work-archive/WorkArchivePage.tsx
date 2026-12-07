@@ -2,12 +2,12 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ArchiveFilterStack, type ArchiveField } from "@/components/common/ArchiveFilterStack";
 import { Modal } from "@/components/common/Modal";
 import { WorkArchiveDetail } from "@/components/archive/ArchiveDetails";
+import { WorkOrderExportModal } from "@/components/work-order/WorkOrderExportModal";
 import { useSafetyData } from "@/hooks/useSafetyData";
 import {
   WORK_FILTER_DEFAULTS,
   archiveFieldIncludes,
   archiveLevelMatch,
-  exportWorkOrdersCsv,
   peopleByRole,
   workArchiveBaseRows,
   workArchiveTimeText,
@@ -35,6 +35,7 @@ export function WorkArchivePage({ search, leading }: PageProps & { leading?: Rea
   const [filters, setFilters] = useState<ArchiveFilters>({ ...WORK_FILTER_DEFAULTS });
   const [detailId, setDetailId] = useState("");
   const [exportOpen, setExportOpen] = useState(false);
+  const [exportFocusId, setExportFocusId] = useState("");
 
   const types = data?.workTypes ?? [];
   const mainFields: ArchiveField[] = [
@@ -88,7 +89,16 @@ export function WorkArchivePage({ search, leading }: PageProps & { leading?: Rea
         defaults={WORK_FILTER_DEFAULTS}
         filters={filters}
         onApply={(next) => { setFilters(next); setDetailId(""); }}
-        extraActions={<button type="button" className="btn" data-export onClick={() => setExportOpen(true)}>导出</button>}
+        extraActions={(
+          <button
+            type="button"
+            className="btn"
+            data-export
+            onClick={() => { setExportFocusId(""); setExportOpen(true); }}
+          >
+            导出
+          </button>
+        )}
       />
       <div className="table-wrap">
         <table>
@@ -122,18 +132,31 @@ export function WorkArchivePage({ search, leading }: PageProps & { leading?: Rea
       </div>
 
       {exportOpen ? (
-        <Modal
-          title="导出工单档案"
-          okLabel="导出"
-          onClose={() => setExportOpen(false)}
-          onConfirm={() => { exportWorkOrdersCsv(data, rows); return true; }}
-        >
-          <p className="meta">导出当前筛选 {rows.length} 条为 CSV。</p>
-        </Modal>
+        <WorkOrderExportModal
+          data={data}
+          rows={exportFocusId ? rows.filter((row) => row.id === exportFocusId) : rows}
+          initialPreviewId={exportFocusId || undefined}
+          initialFormat={exportFocusId ? "pdf" : "csv"}
+          onClose={() => { setExportOpen(false); setExportFocusId(""); }}
+        />
       ) : null}
 
       {detail ? (
-        <Modal title={`工单档案 · ${detail.id}`} okLabel="关闭" wide onClose={() => setDetailId("")}>
+        <Modal
+          title={`工单档案 · ${detail.id}`}
+          okLabel="关闭"
+          wide
+          onClose={() => setDetailId("")}
+          headerExtra={(
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => { setExportFocusId(detail.id); setExportOpen(true); }}
+            >
+              导出 PDF
+            </button>
+          )}
+        >
           <WorkArchiveDetail data={data} order={detail} />
         </Modal>
       ) : null}

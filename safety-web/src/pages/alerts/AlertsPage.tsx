@@ -22,9 +22,12 @@ import {
   alertHeldText,
   alertLinkedEvents,
   alertLinkedWorkOrders,
+  alertActionRequiresNote,
+  alertDisposeSectionTitle,
   applyAlertAction,
   applyTransfer,
   applyUpgrade,
+  readAlertAttachmentFiles,
   createManualAlert,
   emptyManualAlertForm,
   filterAlerts,
@@ -37,12 +40,13 @@ import {
 import { WorkbenchSwitch, isArchiveView } from "@/components/common/WorkbenchSwitch";
 import { AlertArchivePage } from "@/pages/alert-archive/AlertArchivePage";
 import type { PageProps } from "@/pages/registry";
-import type { CameraItem } from "@/types/safety";
+import type { AlertDisposeAttachment, CameraItem } from "@/types/safety";
 
 type ModalState =
   | { kind: "manual" }
   | { kind: "transfer" }
   | { kind: "upgrade" }
+  | { kind: "back"; title: string }
   | { kind: "camera"; cam: CameraItem }
   | null;
 
@@ -74,6 +78,8 @@ function AlertsWorkbench({ search, switcher }: PageProps & { switcher: ReactNode
   const [focus, setFocus] = useState(search.id ?? search.focus ?? "");
   const [tab, setTab] = useState("detail");
   const [note, setNote] = useState("");
+  const [pendingAttachments, setPendingAttachments] = useState<AlertDisposeAttachment[]>([]);
+  const [actionError, setActionError] = useState("");
   const [modal, setModal] = useState<ModalState>(null);
   const [form, setForm] = useState<ManualAlertForm>(() => emptyManualAlertForm(null));
   const [formError, setFormError] = useState("");
@@ -81,6 +87,7 @@ function AlertsWorkbench({ search, switcher }: PageProps & { switcher: ReactNode
   const [transferNote, setTransferNote] = useState("");
   const [upgradeLevel, setUpgradeLevel] = useState(1);
   const [upgradeNote, setUpgradeNote] = useState("");
+  const [backNote, setBackNote] = useState("");
   const cameraModalCam = modal?.kind === "camera" ? modal.cam : null;
 
   useEffect(() => {
@@ -88,7 +95,11 @@ function AlertsWorkbench({ search, switcher }: PageProps & { switcher: ReactNode
     if (id) setFocus(id);
     if (search.filter) setFilter(search.filter);
   }, [search.id, search.focus, search.filter]);
-  useEffect(() => { setNote(""); }, [focus]);
+  useEffect(() => {
+    setNote("");
+    setPendingAttachments([]);
+    setActionError("");
+  }, [focus]);
 
   const rows = queryAlerts(filterAlerts(data, filter), query, data);
   const item = rows.find((row) => row.id === focus) || rows[0] || null;
@@ -117,7 +128,7 @@ function AlertsWorkbench({ search, switcher }: PageProps & { switcher: ReactNode
     setForm(emptyManualAlertForm(data));
     setModal({ kind: "manual" });
   }
-  function runAction(act: string) {
+  function runAction(act: string, actionLabel?: string) {
     if (!item) return;
     if (act === "transfer") {
       setTransferTo("");
@@ -131,8 +142,20 @@ function AlertsWorkbench({ search, switcher }: PageProps & { switcher: ReactNode
       setModal({ kind: "upgrade" });
       return;
     }
-    commit((next) => applyAlertAction(next, item, act, note));
+    if (act === "back") {
+      setBackNote(note);
+      setFormError("");
+      setModal({ kind: "back", title: actionLabel || "退回" });
+      return;
+    }
+    if (alertActionRequiresNote(act) && !note.trim()) {
+      setActionError("请填写说明。");
+      return;
+    }
+    setActionError("");
+    commit((next) => applyAlertAction(next, item, act, note.trim(), pendingAttachments));
     setNote("");
+    setPendingAttachments([]);
   }
 
   function submitManual(): boolean {
@@ -156,9 +179,27 @@ function AlertsWorkbench({ search, switcher }: PageProps & { switcher: ReactNode
       setFormError("请选择转派对象。");
       return false;
     }
+    if (!transferNote.trim()) {
+      setFormError("请填写说明。");
+      return false;
+    }
     const label = transferOptions(data).find((o) => o.value === transferTo)?.label || transferTo;
-    commit((next) => applyTransfer(next, item, transferTo, label, transferNote));
+    commit((next) => applyTransfer(next, item, transferTo, label, transferNote.trim()));
     setFocus(item.id);
+    closeModal();
+    return true;
+  }
+
+  function submitBack(): boolean {
+    if (!item) return true;
+    if (!backNote.trim()) {
+      setFormError("请填写说明。");
+      return false;
+    }
+    commit((next) => applyAlertAction(next, item, "back", backNote.trim(), pendingAttachments));
+    setNote("");
+    setPendingAttachments([]);
+    setActionError("");
     closeModal();
     return true;
   }
@@ -168,7 +209,11 @@ function AlertsWorkbench({ search, switcher }: PageProps & { switcher: ReactNode
       setFormError("请选择有效等级。");
       return false;
     }
-    commit((next) => applyUpgrade(next, item, upgradeLevel, upgradeNote));
+    if (!upgradeNote.trim()) {
+      setFormError("请填写说明。");
+      return false;
+    }
+    commit((next) => applyUpgrade(next, item, upgradeLevel, upgradeNote.trim()));
     setFocus(item.id);
     closeModal();
     return true;
@@ -182,6 +227,10 @@ function AlertsWorkbench({ search, switcher }: PageProps & { switcher: ReactNode
   const manualCams = (data?.cameras ?? []).filter((c) => !form.plant || c.plant === form.plant).slice(0, 200);
   const wantPermit = item?.type === "非法闯入" || (item?.rule || "").includes("作业票");
   const step = item ? ALERT_FLOW.indexOf((item.status || "") as typeof ALERT_FLOW[number]) : -1;
+  const showDisposeForm = Boolean(
+    item && item.status !== "已办结" && item.status !== "待签收" && actions && !actions.transferred,
+  );
+  const savedAttachments = item?.attachments ?? [];
 
   return (
     <main className="main" id="main">
@@ -258,7 +307,7 @@ function AlertsWorkbench({ search, switcher }: PageProps & { switcher: ReactNode
                               <summary className="btn">更多</summary>
                               <div className="alert-more-menu">
                                 {actions.more.map((btn) => (
-                                  <button key={btn.act} type="button" className="btn" data-act={btn.act} data-id={item.id} onClick={() => runAction(btn.act)}>{btn.label}</button>
+                                  <button key={`${btn.act}-${btn.label}`} type="button" className="btn" data-act={btn.act} data-id={item.id} onClick={() => runAction(btn.act, btn.label)}>{btn.label}</button>
                                 ))}
                               </div>
                             </details>
@@ -288,7 +337,7 @@ function AlertsWorkbench({ search, switcher }: PageProps & { switcher: ReactNode
 
               <div className="detail-tab-panel">
                 {tab === "detail" ? (
-                  <div className={`detail-grid${item.status === "待签收" ? " detail-grid-single" : ""}`}>
+                  <div className={`detail-grid${item.status === "待签收" || item.status === "已办结" ? " detail-grid-single" : ""}`}>
                     <div className="white-card flush">
                       <h3>关联信息</h3>
                       <AlertFacts>
@@ -315,11 +364,21 @@ function AlertsWorkbench({ search, switcher }: PageProps & { switcher: ReactNode
                         </Fact>
                       </AlertFacts>
                     </div>
-                    {item.status !== "待签收" ? (
-                      <div className="white-card flush">
-                        <h3>{item.status === "待复核" ? "复核关闭" : item.status === "处理中" ? "现场处置" : "核查处置"}</h3>
-                        <label>说明<textarea id="alert-note" rows={4} placeholder="填写核查结论、到场措施或复核意见" value={note} onChange={(e) => setNote(e.target.value)} /></label>
-                      </div>
+                    {showDisposeForm ? (
+                      <AlertDisposePanel
+                        title={alertDisposeSectionTitle(item.status)}
+                        note={note}
+                        error={actionError}
+                        saved={savedAttachments}
+                        pending={pendingAttachments}
+                        onNoteChange={(value) => { setNote(value); setActionError(""); }}
+                        onFiles={(files) => {
+                          void readAlertAttachmentFiles(files).then((rows) => {
+                            if (rows.length) setPendingAttachments((prev) => [...prev, ...rows]);
+                          });
+                        }}
+                        onRemovePending={(id) => setPendingAttachments((prev) => prev.filter((row) => row.id !== id))}
+                      />
                     ) : null}
                     <div className="white-card flush span-2">
                       <h3>视频与证据</h3>
@@ -404,15 +463,31 @@ function AlertsWorkbench({ search, switcher }: PageProps & { switcher: ReactNode
 
       {modal?.kind === "transfer" && item ? (
         <Modal title="转派告警" onClose={closeModal} onConfirm={submitTransfer} error={formError}>
-          <p className="meta">{item.id} · {item.type}。转派后业务状态不变，时间线留痕。</p>
+          <p className="meta">{item.id} · {item.type}</p>
           <label className="modal-field">转派给
             <select className="field" value={transferTo} onChange={(e) => setTransferTo(e.target.value)}>
               <option value="">请选择人员或岗位</option>
               {transferOptions(data).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           </label>
-          <label className="modal-field">说明（可选）
-            <textarea className="field" rows={3} placeholder="转派原因或补充要求" value={transferNote} onChange={(e) => setTransferNote(e.target.value)} />
+          <label className="modal-field">说明（必填）
+            <textarea className="field" rows={3} placeholder="转派原因或补充要求" value={transferNote}
+              onChange={(e) => { setTransferNote(e.target.value); setFormError(""); }} />
+          </label>
+        </Modal>
+      ) : null}
+
+      {modal?.kind === "back" && item ? (
+        <Modal title={modal.title} onClose={closeModal} onConfirm={submitBack} error={formError}>
+          <p className="meta">{item.id} · {item.type}</p>
+          <label className="modal-field">说明（必填）
+            <textarea
+              className="field"
+              rows={3}
+              placeholder="填写退回原因或需补充的内容"
+              value={backNote}
+              onChange={(e) => { setBackNote(e.target.value); setFormError(""); }}
+            />
           </label>
         </Modal>
       ) : null}
@@ -426,8 +501,9 @@ function AlertsWorkbench({ search, switcher }: PageProps & { switcher: ReactNode
                 {higherLevels.map((lv) => <option key={lv} value={lv}>{LEVEL_NAME[lv]}</option>)}
               </select>
             </label>
-            <label className="modal-field">说明（可选）
-              <textarea className="field" rows={3} placeholder="升级原因" value={upgradeNote} onChange={(e) => setUpgradeNote(e.target.value)} />
+            <label className="modal-field">说明（必填）
+              <textarea className="field" rows={3} placeholder="升级原因" value={upgradeNote}
+                onChange={(e) => { setUpgradeNote(e.target.value); setFormError(""); }} />
             </label>
           </Modal>
         ) : (
@@ -466,6 +542,173 @@ function AlertsWorkbench({ search, switcher }: PageProps & { switcher: ReactNode
         </Modal>
       ) : null}
     </main>
+  );
+}
+
+type AttachKind = "image" | "pdf" | "doc" | "file";
+
+function attachmentKind(row: AlertDisposeAttachment): AttachKind {
+  const mime = row.mime || "";
+  const name = row.name || "";
+  if (mime.startsWith("image/") || /\.(png|jpe?g|gif|webp|bmp)$/i.test(name)) return "image";
+  if (mime.includes("pdf") || /\.pdf$/i.test(name)) return "pdf";
+  if (mime.includes("word") || mime.includes("officedocument.wordprocessing") || /\.docx?$/i.test(name)) return "doc";
+  return "file";
+}
+
+function attachmentKindLabel(kind: AttachKind): string {
+  if (kind === "image") return "图片";
+  if (kind === "pdf") return "PDF";
+  if (kind === "doc") return "Word";
+  return "附件";
+}
+
+function AlertDisposePanel({
+  title,
+  note,
+  error,
+  saved,
+  pending,
+  onNoteChange,
+  onFiles,
+  onRemovePending,
+}: {
+  title: string;
+  note: string;
+  error: string;
+  saved: AlertDisposeAttachment[];
+  pending: AlertDisposeAttachment[];
+  onNoteChange: (value: string) => void;
+  onFiles: (files: FileList | File[] | null) => void;
+  onRemovePending: (id: string) => void;
+}) {
+  const [dragOver, setDragOver] = useState(false);
+  const attachments = [...saved, ...pending];
+  const pendingIds = new Set(pending.map((row) => row.id));
+
+  return (
+    <div className="white-card flush alert-dispose">
+      <h3>{title}</h3>
+      <div className="alert-dispose-body">
+        <label className="alert-dispose-field">
+          <span className="alert-dispose-label">
+            说明<span className="alert-dispose-req">必填</span>
+          </span>
+          <textarea
+            id="alert-note"
+            className={`field alert-dispose-note${error ? " is-invalid" : ""}`}
+            rows={4}
+            placeholder="填写本环节办理说明"
+            value={note}
+            onChange={(e) => onNoteChange(e.target.value)}
+          />
+        </label>
+        {error ? <p className="alert-dispose-err" role="alert">{error}</p> : null}
+        <div className="alert-dispose-attach">
+          <span className="alert-dispose-label">附件</span>
+          <label
+            className={`alert-dispose-drop${dragOver ? " is-over" : ""}`}
+            onDragOver={(e) => {
+              e.preventDefault();
+              e.dataTransfer.dropEffect = "copy";
+              setDragOver(true);
+            }}
+            onDragLeave={(e) => {
+              const next = e.relatedTarget;
+              if (!(next instanceof Node) || !e.currentTarget.contains(next)) setDragOver(false);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragOver(false);
+              onFiles(e.dataTransfer.files);
+            }}
+          >
+            <input
+              className="alert-dispose-file"
+              type="file"
+              accept="image/*,.pdf,.doc,.docx"
+              multiple
+              onChange={(e) => {
+                onFiles(e.target.files);
+                e.target.value = "";
+              }}
+            />
+            <span className="alert-dispose-drop-mark" aria-hidden="true">+</span>
+            <span className="alert-dispose-drop-title">点击或拖入材料</span>
+            <span className="alert-dispose-drop-hint">图片、PDF、Word</span>
+          </label>
+          {attachments.length ? (
+            <AlertMaterialThumbs
+              attachments={attachments}
+              pendingIds={pendingIds}
+              onRemovePending={onRemovePending}
+            />
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AlertMaterialThumbs({
+  attachments,
+  pendingIds,
+  onRemovePending,
+}: {
+  attachments: AlertDisposeAttachment[];
+  pendingIds: Set<string>;
+  onRemovePending: (id: string) => void;
+}) {
+  const [preview, setPreview] = useState<AlertDisposeAttachment | null>(null);
+  const previewKind = preview ? attachmentKind(preview) : "file";
+  return (
+    <div className="alert-dispose-materials">
+      {attachments.map((row) => {
+        const kind = attachmentKind(row);
+        const pending = pendingIds.has(row.id);
+        return (
+          <div key={row.id} className={`alert-dispose-chip${pending ? " is-pending" : ""}`}>
+            <button
+              type="button"
+              className="alert-dispose-chip-main"
+              onClick={() => setPreview(row)}
+            >
+              <span
+                className={`alert-dispose-chip-thumb is-${kind}`}
+                style={kind === "image" && row.dataUrl ? { backgroundImage: `url('${row.dataUrl}')` } : undefined}
+              >
+                {kind === "image" ? null : attachmentKindLabel(kind)}
+              </span>
+              <span className="alert-dispose-chip-copy">
+                <span className="alert-dispose-chip-name">{row.name}</span>
+                <span className="meta">{pending ? "待提交" : [row.time, row.actor].filter(Boolean).join(" · ") || "已提交"}</span>
+              </span>
+            </button>
+            {pending ? (
+              <button
+                type="button"
+                className="alert-dispose-chip-remove"
+                aria-label={`移除 ${row.name}`}
+                onClick={() => onRemovePending(row.id)}
+              >×</button>
+            ) : null}
+          </div>
+        );
+      })}
+      {preview ? (
+        <Modal title={`材料 · ${preview.name}`} okLabel="关闭" wide={previewKind === "image"} onClose={() => setPreview(null)} dismissOnly>
+          {previewKind === "image" && preview.dataUrl ? (
+            <div className="alert-dispose-preview-img" role="img" aria-label={preview.name} style={{ backgroundImage: `url('${preview.dataUrl}')` }} />
+          ) : (
+            <div className="alert-dispose-preview-doc">
+              <span className={`alert-dispose-chip-thumb is-${previewKind}`}>{attachmentKindLabel(previewKind)}</span>
+              <p><strong>{preview.name}</strong></p>
+              <p className="meta">{[preview.mime, preview.actor, preview.time].filter(Boolean).join(" · ") || "文档材料"}</p>
+            </div>
+          )}
+        </Modal>
+      ) : null}
+    </div>
   );
 }
 

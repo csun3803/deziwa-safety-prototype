@@ -15,7 +15,7 @@ export const EVENT_FILTER_DEFAULTS: ArchiveFilters = {
   fId: "", fSource: "", fType: "", fPlant: "", fLevel: "", fPlace: "", fPerson: "", fStatus: "全部", fCam: "", fAlert: "", fTime: "",
 };
 export const ALERT_FILTER_DEFAULTS: ArchiveFilters = {
-  fId: "", fType: "", fPlant: "", fPlace: "", fPerson: "", fAssignee: "", fStatus: "全部", fLevel: "", fEvent: "", fTime: "",
+  fId: "", fType: "", fPlant: "", fPlace: "", fPerson: "", fAssignee: "", fStatus: "已办结", fLevel: "", fEvent: "", fTime: "",
 };
 export const WORK_FILTER_DEFAULTS: ArchiveFilters = {
   fKeyword: "", fType: "", fPlant: "", fPlace: "", fPerson: "", fHot: "", fLevel: "", fApplicant: "", fTime: "", fStatus: "已归档",
