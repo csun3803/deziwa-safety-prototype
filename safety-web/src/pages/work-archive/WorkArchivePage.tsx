@@ -105,7 +105,7 @@ export function WorkArchivePage({ search, leading }: PageProps & { leading?: Rea
           <thead>
             <tr>
               <th>工单编号</th><th>作业类型</th><th>等级</th><th>状态</th><th>分厂</th><th>区域</th>
-              <th>作业人</th><th>动火人</th><th>申请人</th><th>作业时间</th><th>验收时间</th><th>操作</th>
+              <th>作业人</th><th>申请人</th><th>作业时间</th><th>验收时间</th><th>操作</th>
             </tr>
           </thead>
           <tbody>
@@ -118,7 +118,6 @@ export function WorkArchivePage({ search, leading }: PageProps & { leading?: Rea
                 <td>{row.plant || "—"}</td>
                 <td>{workOrderPlace(data, row)}</td>
                 <td>{peopleByRole(row, "作业人").join("、") || "—"}</td>
-                <td>{peopleByRole(row, "动火人").join("、") || "—"}</td>
                 <td>{row.applicant || "—"}</td>
                 <td className="meta">{row.start || "—"}</td>
                 <td className="meta">{row.closedAt || row.acceptedAt || "—"}</td>
@@ -126,7 +125,7 @@ export function WorkArchivePage({ search, leading }: PageProps & { leading?: Rea
                   <button type="button" className="btn btn-sm" data-work-archive-view={row.id} onClick={() => setDetailId(row.id)}>查看</button>
                 </td>
               </tr>
-            )) : <tr><td colSpan={12} className="meta">{ready ? "无匹配工单。" : "数据加载中…"}</td></tr>}
+            )) : <tr><td colSpan={11} className="meta">{ready ? "无匹配工单。" : "数据加载中…"}</td></tr>}
           </tbody>
         </table>
       </div>

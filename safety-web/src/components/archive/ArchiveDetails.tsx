@@ -4,7 +4,7 @@ import { Modal } from "@/components/common/Modal";
 import { AlertFacts, Fact } from "@/components/common/AlertFacts";
 import { DetailTabs, type DetailTab } from "@/components/common/DetailTabs";
 import { ProcessTimeline } from "@/components/common/ProcessTimeline";
-import { workTimelineSteps } from "@/lib/workOrders";
+import { workPersonCertSuffix, workTimelineSteps, workExtras } from "@/lib/workOrders";
 import { LEVEL_NAME, workOrdersForAlert } from "@/lib/analysis";
 import { alertAssignee } from "@/lib/alerts";
 import { alertEvidenceItems, type EvidenceSpec } from "@/lib/evidence";
@@ -250,7 +250,7 @@ export function AlertArchiveDetail({ data, alert }: { data: SafetyData | null; a
 
 export function WorkArchiveDetail({ data, order }: { data: SafetyData | null; order: WorkOrder }) {
   const type = workTypeById(data, order.typeId);
-  const extras = type?.extras ?? {};
+  const extras = workExtras(type);
   const measures = order.measures ?? [];
   const place = workOrderPlace(data, order);
   const placeText = order.plant && place !== "—" ? `${order.plant} · ${place}` : order.plant || place || "";
@@ -258,7 +258,9 @@ export function WorkArchiveDetail({ data, order }: { data: SafetyData | null; or
   const acceptText = order.acceptedAt ? `${order.acceptedAt}${order.acceptor ? ` · ${order.acceptor}` : ""}` : "";
   const supervisor = firstPersonByRole(order, "作业负责人");
   const workers = peopleByRole(order, "作业人").join("、");
-  const hotWorkers = peopleByRole(order, "动火人").join("、");
+  const hotWorkers = peopleByRole(order, "动火人")
+    .map((name) => `${name}${workPersonCertSuffix(data, name, ["特种作业资格证", "动火作业证"])}`)
+    .join("、");
   const timelineSteps = workTimelineSteps(data, order);
   const gasChecks = order.gasChecks ?? [];
 
@@ -274,7 +276,7 @@ export function WorkArchiveDetail({ data, order }: { data: SafetyData | null; or
         <Fact label="作业时间">{timeText || "—"}</Fact>
         <Fact label="作业负责人">{supervisor || order.applicant || "—"}</Fact>
         <Fact label="作业人">{workers || "—"}</Fact>
-        <Fact label="动火人" wide>{hotWorkers || "—"}</Fact>
+        {hotWorkers ? <Fact label="动火人" wide>{hotWorkers}</Fact> : null}
         {extras.hotWorker || order.hotSpot ? <Fact label="动火设施/部位" wide>{order.hotSpot || "—"}</Fact> : null}
         {extras.heightRequired || order.height ? <Fact label="作业高度">{order.height || "—"}</Fact> : null}
         {acceptText ? <Fact label="完工验收">{acceptText}</Fact> : null}
